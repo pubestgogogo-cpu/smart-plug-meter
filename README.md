@@ -29,9 +29,11 @@ ACS712   x3 ─┼─ ESP32 ตัวหลัก ─┤
 
 | สัญญาณ | ช่อง 1 | ช่อง 2 | ช่อง 3 |
 |---|---|---|---|
-| ZMPT101B OUT | GPIO34 | GPIO35 | GPIO32 |
-| ACS712 OUT | GPIO36 | GPIO39 | GPIO33 |
-| รีเลย์ IN | GPIO25 | GPIO26 | GPIO27 |
+| รีเลย์ IN | D18 | D19 | D21 |
+| ACS712 OUT | GPIO36 (VP, ADC1_0) | GPIO39 (VN, ADC1_3) | GPIO34 (ADC1_6) |
+| ZMPT101B OUT | GPIO35 (ADC1_7) | GPIO32 (ADC1_4) | GPIO33 (ADC1_5) |
+
+เซนเซอร์ใช้ ADC1 ทั้งหมด **ห้ามย้ายไปขา ADC2** (เช่น GPIO25, 26, 27) เพราะอ่านค่าไม่ได้ขณะเปิด WiFi
 
 **เซนเซอร์ทั้ง 6 ตัวต้องผ่านตัวแบ่งแรงดัน** เพราะจ่ายไฟ 5 V แต่ขา ESP32 รับได้ 3.3 V
 
@@ -57,16 +59,20 @@ OUT ──[10k]──┬── GPIO
 
 จ่ายไฟ 5 V ให้จอทางขา VIN ของคอนเนกเตอร์ P1 ใช้แหล่งจ่าย 5 V อย่างน้อย 2 A สำหรับทั้งชุด
 
-## ลงเฟิร์มแวร์ (PlatformIO)
+## ลงเฟิร์มแวร์ (Arduino IDE)
 
-```bash
-cp firmware/meter/include/secrets.example.h firmware/meter/include/secrets.h
-# แก้ WiFi และ MQTT ใน secrets.h แล้ว
-pio run -d firmware/meter   -t upload
-pio run -d firmware/display -t upload
-```
+1. **Boards Manager:** ติดตั้ง `esp32` ของ Espressif
+2. **Library Manager:** ติดตั้ง `PubSubClient` (Nick O'Leary), `ArduinoJson` (Benoit Blanchon) และ `LovyanGFX` (lovyan03)
+3. เลือกบอร์ด **ESP32 Dev Module** ทั้งสองบอร์ด
+4. เปิด `firmware/meter/meter.ino` แล้วอัปโหลดเข้า ESP32 ตัวหลัก
+5. เปิด `firmware/display/display.ino` แล้วอัปโหลดเข้าจอ ESP32-2432S028
 
-`secrets.h` ถูกกันไว้ใน `.gitignore` ห้ามใส่รหัสผ่านในไฟล์อื่น
+ถ้าอัปโหลดไม่เข้า ให้กดปุ่ม BOOT ค้างไว้ตอนขึ้น `Connecting...`
+
+ยังไม่ตั้งค่า WiFi ก็ใช้ได้เลย โดยคุมผ่านจอทัชสกรีนอย่างเดียว ถ้าจะใช้หน้าเว็บ ให้คัดลอก `firmware/meter/secrets.example.h`
+เป็น `secrets.h` ในโฟลเดอร์เดียวกัน ใส่ WiFi และ MQTT แล้วอัปโหลดใหม่ **ห้ามนำ `secrets.h` ขึ้น GitHub**
+
+ใช้ PlatformIO ก็ได้: `pio run -d firmware/meter -t upload` และ `pio run -d firmware/display -t upload`
 
 ## คาลิเบรต (จำเป็น ไม่งั้นค่าที่อ่านได้ผิด)
 
@@ -94,7 +100,6 @@ pio run -d firmware/display -t upload
 - เซนเซอร์วัดได้ถึง 30 A แต่ `I_LIMIT` ยังตั้งไว้ 8 A เพราะโมดูลรีเลย์ทั่วไปรับได้ราว 10 A
 - กระแสเกิน `I_LIMIT` (8 A) นานราว 0.6 วินาที จะตัดช่องนั้นและค้างไว้จนกว่าจะสั่งเปิดใหม่ มอเตอร์ที่กระชากนานอาจต้องเพิ่ม `TRIP_WINDOWS`
 - ปุ่มบนจอ: `TRIP` = ตัดเพราะกระแสเกิน, `STUCK` = สั่งปิดแล้วยังมีกระแสไหล ให้ถอดปลั๊กหลักทันที
-- จอสีกลับเป็นเนกาทีฟ: เปิดบรรทัด `TFT_INVERSION_ON` ใน `firmware/display/platformio.ini`
 
 ## MQTT
 
