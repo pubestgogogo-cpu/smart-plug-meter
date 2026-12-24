@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ปลั๊กวัดไฟ 3 ช่อง</title>
+<style>
+:root{color-scheme:light;--page:#e6eaec;--strip:#fff;--ink:#191919;--muted:#5c646b;--line:#dfe3e6;--well:#eef1f3;
+--s1:#257de0;--s2:#f47230;--s3:#00b894;--on:#0a7d1b;--off:#69737c;--bad:#c22f30;--badbg:#fdecec;--focus:#257de0}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0f1214;--strip:#191919;--ink:#efefef;--muted:#a3a9ae;--line:#303438;--well:#24282b;
+--s1:#338ced;--s2:#e76624;--s3:#00a888;--on:#0b8a1f;--off:#5d666e;--bad:#cf3b3c;--badbg:#3a1d1e;--focus:#7db8f7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 "IBM Plex Sans Thai","Noto Sans Thai","Leelawadee UI",Thonburi,system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:20px}
+h1{font-size:20px;margin:0;margin-right:auto;font-weight:600}
+h2{font-size:17px;margin:0;font-weight:600}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--strip)}
+.btn.main{background:var(--ink);color:var(--strip);border-color:var(--ink)}
+#link{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:15px}
+#link::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--off)}
+#link.ok::before{background:var(--on)}#link.bad::before{background:var(--bad)}
+.note{background:var(--strip);border-radius:8px;padding:10px 14px;margin:0 0 16px;font-size:15px}
+.note.bad{background:var(--badbg)}
+[hidden]{display:none!important}
+.sum{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 40px;margin-bottom:20px}
+.sum div{font-size:15px;color:var(--muted)}
+.sum b{display:block;font-size:26px;line-height:1.25;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum .big b{font-size:52px;line-height:1.05}
+.sum small{font-size:.5em;font-weight:500;color:var(--muted);margin-left:.25em}
+/* รางปลั๊กชิ้นเดียว 3 เต้า */
+.strip{display:grid;grid-template-columns:repeat(3,1fr);background:var(--strip);border-radius:20px}
+.ch{padding:20px;min-width:0}
+.ch+.ch{border-left:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:8px}
+.top h2{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dot{flex:none;width:12px;height:12px;border-radius:50%}
+.rocker{display:grid;grid-template-columns:1fr 1fr;width:100%;height:64px;margin:16px 0 6px;padding:4px;border:0;border-radius:12px;background:var(--well)}
+.rocker span{display:grid;place-items:center;border-radius:9px;color:var(--muted);font-weight:600}
+.rocker[aria-checked=false] .o{background:var(--off);color:#fff}
+.rocker[aria-checked=true] .i{background:var(--on);color:#fff}
+.rocker.wait span{background:none!important;color:var(--muted)!important}
+.st{font-size:14px;color:var(--muted);min-height:44px}
+.st.bad{color:var(--ink);font-weight:600}
+.pw{font-size:36px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+.pw small{font-size:18px;color:var(--muted);font-weight:500;margin-left:4px}
+.load{margin:10px 0 14px}
+.track{height:8px;border-radius:4px;background:var(--well);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:4px}
+.load p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+dl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin:0;font-size:15px}
+dt{color:var(--muted)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.reset{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:14px;min-height:44px;padding:0;margin-bottom:-12px}
+.panel{background:var(--strip);border-radius:20px;padding:20px;margin-top:16px}
+.ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-bottom:8px}
+.ph h2{margin-right:auto}
+.lg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.lg i{width:16px;height:3px;border-radius:2px}
+#plot{position:relative}#plot svg{display:block;width:100%;height:240px;touch-action:pan-y}
+#plot text{fill:var(--muted);font-size:13px}
+#tip{position:absolute;top:8px;pointer-events:none;background:var(--strip);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;white-space:nowrap}
+#tip div{display:flex;align-items:center;gap:6px}#tip b{margin-left:auto;padding-left:12px;font-variant-numeric:tabular-nums}
+#tip .dot{width:8px;height:8px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+dialog{border:0;border-radius:16px;background:var(--strip);color:var(--ink);padding:24px;width:min(480px,calc(100vw - 32px))}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:15px;margin-top:12px}
+dialog input:not([type=checkbox]){display:block;width:100%;height:44px;border:1px solid var(--muted);border-radius:8px;background:none;padding:0 12px;margin-top:4px}
+dialog .chk{display:flex;gap:8px;align-items:center;min-height:44px}
+.names{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+@media(max-width:760px){.strip{grid-template-columns:1fr}.ch+.ch{border-left:0;border-top:1px solid var(--line)}.st{min-height:0;margin-bottom:8px}.sum{gap:12px 28px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>ปลั๊กวัดไฟ 3 ช่อง</h1>
+  <span id="link" role="status">กำลังเริ่ม</span>
+  <button class="btn" id="open">ตั้งค่า</button>
+  <button class="btn" id="alloff">ปิดทุกช่อง</button>
+</header>
+<p class="note" id="demo" hidden>กำลังแสดงข้อมูลจำลอง ปุ่มยังไม่ได้สั่งอุปกรณ์จริง กด “ตั้งค่า” เพื่อเชื่อมต่อเครื่อง</p>
+<p class="note bad" id="alert" role="alert" hidden></p>
+<section class="sum" aria-label="สรุปรวม">
+  <div class="big">กำลังไฟรวม<b><span id="tp">--</span><small>W</small></b></div>
+  <div>พลังงานสะสม<b><span id="te">--</span><small>kWh</small></b></div>
+  <div>ค่าไฟโดยประมาณ<b><span id="tc">--</span><small>บาท</small></b></div>
+</section>
+<section class="strip" id="strip" aria-label="ช่องปลั๊ก"></section>
+<section class="panel">
+  <div class="ph"><h2>กำลังไฟ 10 นาทีล่าสุด (W)</h2><span id="legend" style="display:flex;gap:16px;flex-wrap:wrap"></span>
+  <button class="btn" id="tbl" aria-expanded="false">ดูเป็นตาราง</button></div>
+  <div id="plot"><svg role="img" aria-label="กราฟเส้นกำลังไฟของแต่ละช่อง"></svg><div id="tip" hidden></div></div>
+  <div class="tw" id="table" hidden></div>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form id="form">
+  <h2 id="dt">ตั้งค่าการเชื่อมต่อ</h2>
+  <label>ที่อยู่ MQTT broker<input name="host" placeholder="xxxx.s1.eu.hivemq.cloud" autocomplete="off"></label>
+  <p class="hint">เว้นว่างไว้เพื่อดูข้อมูลจำลอง</p>
+  <label>พอร์ต WebSocket (TLS)<input name="port" type="number" min="1" max="65535" required></label>
+  <label>ชื่อผู้ใช้<input name="user" autocomplete="username"></label>
+  <label>รหัสผ่าน<input name="pass" type="password" autocomplete="current-password"></label>
+  <label class="chk"><input name="keep" type="checkbox">จำรหัสผ่านในเบราว์เซอร์นี้</label>
+  <label>หัวข้อ (ตรงกับ MQTT_BASE ในเฟิร์มแวร์)<input name="base" required></label>
+  <label>ค่าไฟต่อหน่วย (บาท)<input name="rate" type="number" step="0.0001" min="0" required></label>
+  <div class="names"><label>ช่อง 1<input name="n0" maxlength="24"></label><label>ช่อง 2<input name="n1" maxlength="24"></label><label>ช่อง 3<input name="n2" maxlength="24"></label></div>
+  <div class="act"><button class="btn main">บันทึกและเชื่อมต่อ</button><button class="btn" type="button" id="cancel">ยกเลิก</button></div>
+</form></dialog>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.18.1/dist/mqtt.min.js" integrity="sha384-gf4djWDygxMaQPbjYqXMQ5debULwSwvKASjpxbwePfeJXOWp/h4naSWT4LEX5FwM" crossorigin="anonymous"></script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), N=3, KEEP=600000, STALE=5000;
+const store={get(s,k){try{return s.getItem(k)}catch{return null}},set(s,k,v){try{v==null?s.removeItem(k):s.setItem(k,v)}catch{}}};
+let cfg={host:"",port:8884,user:"",base:"smartplug/home1",rate:4.2,names:["ช่อง 1","ช่อง 2","ช่อง 3"],keep:false};
+try{Object.assign(cfg,JSON.parse(store.get(localStorage,"plug.cfg")||"{}"))}catch{}
+let pass=store.get(sessionStorage,"plug.pass")??store.get(localStorage,"plug.pass")??"";
+let client=null,demoTimer=null,state=null,lastRx=0,deviceOnline=null,broker="",hist=[],pending=Array(N).fill(null),notice="";
+const fmt=(x,d)=>x.toLocaleString("th-TH",{minimumFractionDigits:d,maximumFractionDigits:d});
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const live=()=>state&&Date.now()-lastRx<STALE&&deviceOnline!==false;
+
+const cards=[...Array(N)].map((_,c)=>{
+  const a=el("article","ch"),top=el("div","top"),dot=el("span","dot"),name=el("h2");
+  dot.style.background=`var(--s${c+1})`;top.append(dot,name);
+  const sw=el("button","rocker");sw.setAttribute("role","switch");sw.append(el("span","o","ปิด"),el("span","i","เปิด"));
+  sw.onclick=()=>send(c+1,!state.ch[c].r);
+  const st=el("div","st"),pw=el("div","pw"),pv=el("span");pw.append(pv,el("small","","W"));
+  const load=el("div","load"),tr=el("div","track"),bar=el("i"),lt=el("p");tr.append(bar);load.append(tr,lt);
+  const dl=el("dl"),dd={};
+  for(const[k,l]of[["v","แรงดัน"],["i","กระแส"],["pf","ตัวประกอบกำลัง"],["e","พลังงานสะสม"],["c","ค่าไฟ"]]){dd[k]=el("dd");dl.append(el("dt","",l),dd[k])}
+  const rs=el("button","reset","ล้างค่าพลังงาน");
+  rs.onclick=()=>{if(confirm(`ล้างพลังงานสะสมของ “${cfg.names[c]}” เป็น 0? ย้อนกลับไม่ได้`))send(c+1,null)};
+  a.append(top,sw,st,pw,load,dl,rs);$("strip").append(a);
+  return{name,sw,st,pv,bar,lt,dd,rs};
+});
+
+function render(){
+  const ok=live(),s=state;
+  const L=$("link");
+  if(!cfg.host){L.textContent="โหมดจำลอง";L.className=""}
+  else if(broker!=="ok"){L.textContent=broker;L.className="bad"}
+  else if(ok){L.textContent="เชื่อมต่อแล้ว";L.className="ok"}
+  else{L.textContent=state||deviceOnline===false?"เครื่องออฟไลน์":"รอข้อมูลจากเครื่อง";L.className="bad"}
+  $("demo").hidden=!!cfg.host;
+  $("alloff").disabled=!ok;
+  const total=k=>s.ch.reduce((a,x)=>a+x[k],0);
+  $("tp").textContent=ok?fmt(total("p"),0):"--";
+  $("te").textContent=s?fmt(total("e"),2):"--";
+  $("tc").textContent=s?fmt(total("e")*cfg.rate,2):"--";
+  const bad=[];
+  cards.forEach((k,c)=>{
+    const d=s&&s.ch[c],nm=cfg.names[c];
+    k.name.textContent=nm;k.sw.setAttribute("aria-label","สวิตช์ "+nm);
+    const p=pending[c];
+    if(p&&d&&d.r===p.on)pending[c]=null;
+    else if(p&&Date.now()-p.t>4000){pending[c]=null;notice=`“${nm}” ไม่ตอบรับคำสั่ง ลองกดอีกครั้ง`}
+    const w=!!pending[c];
+    k.sw.disabled=!ok||w;k.rs.disabled=!ok;k.sw.classList.toggle("wait",w||!d);
+    k.sw.setAttribute("aria-checked",!!(d&&d.r));
+    k.st.className="st"+(ok&&d.f?" bad":"");
+    k.st.textContent=!ok?"ไม่มีข้อมูลล่าสุด":w?"กำลังสั่งงาน…":d.f===1?"⚠ ตัดไฟเพราะกระแสเกิน":d.f===2?"⚠ สั่งปิดแล้วยังมีไฟไหล":d.r?"จ่ายไฟอยู่":"ปิดอยู่";
+    if(ok&&d.f===1)bad.push(`${nm}: กระแสเกิน ${fmt(s.lim,1)} A ระบบตัดไฟแล้ว ถอดอุปกรณ์ออกก่อนเปิดใหม่`);
+    if(ok&&d.f===2)bad.push(`${nm}: หน้าสัมผัสรีเลย์อาจติดค้าง ถอดปลั๊กหลักของเครื่องทันที`);
+    k.pv.textContent=ok?fmt(d.p,1):"--";
+    const pct=ok&&s.lim>0?Math.min(100,d.i/s.lim*100):0;
+    k.bar.style.width=pct+"%";k.bar.style.background=pct>=80?"var(--bad)":`var(--s${c+1})`;
+    k.lt.textContent=ok?`ใช้ ${fmt(pct,0)}% ของขีดจำกัด ${fmt(s.lim,1)} A${pct>=80?" ใกล้เต็มแล้ว":""}`:"--";
+    k.dd.v.textContent=ok?fmt(d.v,1)+" V":"--";k.dd.i.textContent=ok?fmt(d.i,2)+" A":"--";
+    k.dd.pf.textContent=ok?fmt(d.pf,2):"--";
+    k.dd.e.textContent=d?fmt(d.e,3)+" kWh":"--";k.dd.c.textContent=d?fmt(d.e*cfg.rate,2)+" บาท":"--";
+  });
+  if(notice)bad.push(notice);
+  const msg=bad.join("\n"),A=$("alert");
+  if(A.textContent!==msg)A.textContent=msg;A.style.whiteSpace="pre-line";A.hidden=!msg;
+}
+
+function accept(o){
+  if(!o||!Array.isArray(o.ch)||o.ch.length!==N)return;
+  const num=x=>Number.isFinite(+x)?+x:0;
+  state={lim:num(o.lim),ch:o.ch.map(d=>({v:num(d.v),i:num(d.i),p:num(d.p),pf:num(d.pf),e:num(d.e),r:+d.r===1,f:num(d.f)}))};
+  lastRx=Date.now();
+  hist.push({t:lastRx,p:state.ch.map(x=>x.p)});
+  while(hist.length&&lastRx-hist[0].t>KEEP)hist.shift();
+  render();draw();
+}
+
+/* on: true/false = สวิตช์, null = ล้างพลังงาน */
+function send(ch,on){
+  if(!live())return;
+  notice="";
+  for(let c=0;c<N;c++)if(on!==null&&(ch===0||ch===c+1)&&state.ch[c].r!==on)pending[c]={on,t:Date.now()};
+  const cmd=on===null?{ch,reset:true}:{ch,on};
+  if(!cfg.host)setTimeout(()=>demoCmd(cmd),250);
+  else if(client&&client.connected)client.publish(cfg.base+"/cmd",JSON.stringify(cmd),{qos:0,retain:false});
+  render();
+}
+
+/* ---------- ข้อมูลจำลอง ---------- */
+let sim;
+function demoStep(t){
+  const ch=sim.map((d,c)=>{
+    const v=229+Math.sin(t/9e4+c)*2+Math.random()*.6;
+    const base=[65+8*Math.sin(t/7e4),(t/1000+40)%240<130?520:0,28+(t/1000%300<60?14:0)][c];
+    const p=d.r&&base?base*(1+(Math.random()-.5)*.03):0,pf=p?[.93,.99,.62][c]:0;
+    d.e+=p/3.6e6;
+    return{v,i:p?p/pf/v:0,p,pf,e:d.e,r:+d.r,f:0};
+  });
+  return{lim:8,ch};
+}
+function demoCmd(c){sim.forEach((d,k)=>{if(c.ch===0||c.ch===k+1){if(c.reset)d.e=0;else d.r=c.on}});accept(demoStep(Date.now()))}
+
+/* ---------- เชื่อมต่อ ---------- */
+function start(){
+  if(client){client.end(true);client=null}
+  clearInterval(demoTimer);
+  state=null;hist=[];deviceOnline=null;pending.fill(null);notice="";
+  if(!cfg.host){
+    sim=[{r:true,e:12.418},{r:true,e:48.902},{r:true,e:6.075}];
+    const now=Date.now();
+    for(let t=now-KEEP+2000;t<now;t+=2000){const s=demoStep(t);hist.push({t,p:s.ch.map(x=>x.p)})}
+    accept(demoStep(now));demoTimer=setInterval(()=>accept(demoStep(Date.now())),1000);return;
+  }
+  broker="กำลังเชื่อมต่อ";render();draw();
+  if(!window.mqtt){broker="โหลดไลบรารี MQTT ไม่ได้";render();return}
+  const me=client=mqtt.connect(`wss://${cfg.host}:${cfg.port}/mqtt`,{username:cfg.user||undefined,password:pass||undefined,
+    clientId:"web-"+Math.random().toString(16).slice(2,10),reconnectPeriod:5000,connectTimeout:10000});
+  const status=x=>{if(client===me){broker=x;render()}};
+  me.on("connect",()=>{status("ok");me.subscribe([cfg.base+"/state",cfg.base+"/online"],e=>{if(e)status("ไม่มีสิทธิ์อ่านหัวข้อนี้")})});
+  me.on("error",e=>status([4,5,134,135].includes(e.code)?"ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง":"เชื่อมต่อ broker ไม่ได้"));
+  me.on("close",()=>{if(broker==="ok"||broker==="กำลังเชื่อมต่อ")status("หลุดการเชื่อมต่อ กำลังลองใหม่")});
+  me.on("message",(t,m)=>{
+    if(client!==me)return;
+    if(t.endsWith("/online")){deviceOnline=m.toString()==="1";render();return}
+    try{accept(JSON.parse(m.toString()))}catch{}
+  });
+}
+
+/* ---------- กราฟ ---------- */
+const svg=$("plot").querySelector("svg"),NS="http://www.w3.org/2000/svg";
+const M={l:52,r:12,t:12,b:26},H=240;let hover=null;
+const sv=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+const clock=t=>new Date(t).toLocaleTimeString("th-TH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function draw(){
+  const W=svg.clientWidth||600;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.replaceChildren();
+  const end=hist.length?hist.at(-1).t:Date.now(),beg=end-KEEP;
+  const mx=Math.max(20,...hist.flatMap(h=>h.p)),raw=mx/4,m10=10**Math.floor(Math.log10(raw)),step=[1,2,2.5,5,10].find(k=>k*m10>=raw)*m10,top=step*4;
+  const X=t=>M.l+(t-beg)/KEEP*(W-M.l-M.r),Y=v=>H-M.b-v/top*(H-M.t-M.b);
+  for(let k=0;k<5;k++){const y=Y(k*step);svg.append(sv("line",{x1:M.l,x2:W-M.r,y1:y,y2:y,stroke:"var(--line)"}),sv("text",{x:M.l-8,y:y+4,"text-anchor":"end"},fmt(k*step,step%1?1:0)))}
+  for(const m of[10,5,0])svg.append(sv("text",{x:X(end-m*60000),y:H-6,"text-anchor":m===10?"start":m?"middle":"end"},m?`${m} นาทีก่อน`:"ตอนนี้"));
+  for(let c=0;c<N;c++){
+    let d="",prev=0;
+    for(const h of hist){d+=(h.t-prev>STALE?"M":"L")+X(h.t).toFixed(1)+" "+Y(h.p[c]).toFixed(1);prev=h.t}
+    if(d)svg.append(sv("path",{d,fill:"none",stroke:`var(--s${c+1})`,"stroke-width":2,"stroke-linejoin":"round","stroke-linecap":"round"}));
+  }
+  const tip=$("tip");
+  if(hover!=null&&hist.length){
+    const t=beg+(hover-M.l)/(W-M.l-M.r)*KEEP,h=hist.reduce((a,b)=>Math.abs(b.t-t)<Math.abs(a.t-t)?b:a),x=X(h.t);
+    svg.append(sv("line",{x1:x,x2:x,y1:M.t,y2:H-M.b,stroke:"var(--muted)"}));
+    h.p.forEach((v,c)=>svg.append(sv("circle",{cx:x,cy:Y(v),r:5,fill:`var(--s${c+1})`,stroke:"var(--strip)","stroke-width":2})));
+    tip.replaceChildren(el("div","",clock(h.t)));
+    h.p.forEach((v,c)=>{const r=el("div"),q=el("span","dot");q.style.background=`var(--s${c+1})`;r.append(q,cfg.names[c],el("b","",fmt(v,1)+" W"));tip.append(r)});
+    tip.hidden=false;const w=tip.offsetWidth;tip.style.left=Math.max(0,x+14+w>W?x-14-w:x+14)+"px";
+  }else tip.hidden=true;
+  if(!$("table").hidden)table();
+}
+function table(){
+  const t=el("table"),h=el("tr");["เวลา",...cfg.names].forEach(x=>h.append(el("th","",x)));t.append(h);
+  let last=Infinity;
+  for(let k=hist.length-1;k>=0;k--){if(last-hist[k].t<29500)continue;last=hist[k].t;
+    const r=el("tr");r.append(el("td","",clock(last)));hist[k].p.forEach(v=>r.append(el("td","",fmt(v,1)+" W")));t.append(r)}
+  $("table").replaceChildren(t);
+}
+svg.onpointermove=svg.onpointerdown=e=>{hover=Math.max(M.l,Math.min(svg.clientWidth-M.r,e.clientX-svg.getBoundingClientRect().left));draw()};
+svg.onpointerleave=()=>{hover=null;draw()};
+$("tbl").onclick=()=>{const T=$("table");T.hidden=!T.hidden;$("tbl").setAttribute("aria-expanded",!T.hidden);$("tbl").textContent=T.hidden?"ดูเป็นตาราง":"ซ่อนตาราง";draw()};
+addEventListener("resize",draw);
+
+function legend(){$("legend").replaceChildren(...cfg.names.map((n,c)=>{const s=el("span","lg"),i=el("i");i.style.background=`var(--s${c+1})`;s.append(i,n);return s}))}
+/* ---------- ตั้งค่า ---------- */
+const F=$("form").elements;
+$("open").onclick=()=>{for(const k of["host","port","user","base","rate"])F[k].value=cfg[k];F.pass.value=pass;F.keep.checked=cfg.keep;cfg.names.forEach((n,c)=>F["n"+c].value=n);$("dlg").showModal()};
+$("cancel").onclick=()=>$("dlg").close();
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  cfg={host:F.host.value.trim().replace(/^\w+:\/\//,"").replace(/[:/].*$/,""),port:+F.port.value,user:F.user.value.trim(),base:F.base.value.trim().replace(/\/+$/,""),
+    rate:+F.rate.value,keep:F.keep.checked,names:[0,1,2].map(c=>F["n"+c].value.trim()||`ช่อง ${c+1}`)};
+  pass=F.pass.value;
+  store.set(localStorage,"plug.cfg",JSON.stringify(cfg));
+  store.set(sessionStorage,"plug.pass",pass);store.set(localStorage,"plug.pass",cfg.keep?pass:null);
+  $("dlg").close();legend();start();
+};
+$("alloff").onclick=()=>send(0,false);
+setInterval(render,1000);
+legend();start();
+</script>
+</body>
+</html>
